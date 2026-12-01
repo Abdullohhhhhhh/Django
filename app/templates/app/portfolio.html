@@ -1,0 +1,1013 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>CHRONOS — Laboratorium für Zeitdilatation · Zürich</title>
+<meta name="description" content="CHRONOS is a Swiss dilation laboratory. We broker, refine and seal surplus hours — 5 to 80 extra hours a week — calibrated to your circadian telemetry and delivered to your desk in Zürich." />
+<meta name="theme-color" content="#070709" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,700;1,6..96,400;1,6..96,600&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          obsidian: '#070709',
+          ink:      '#0B0B0F',
+          smoke:    '#121217',
+          acid:     '#D9FF00',
+          platin:   '#F5F5F7',
+          steel:    '#8B8B95',
+          dim:      '#5A5A64'
+        },
+        fontFamily: {
+          display: ['"Bodoni Moda"', 'Georgia', 'serif'],
+          sans:    ['"Space Grotesk"', 'ui-sans-serif', 'sans-serif'],
+          mono:    ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+        },
+        letterSpacing: { ultra: '0.34em' }
+      }
+    }
+  }
+</script>
+
+<link rel="stylesheet" href="{% static 'app/css/portfolio.css' %}" />
+</head>
+
+<body id="top" class="bg-obsidian text-platin font-sans antialiased">
+
+<!-- ══ ATMOSPHERE LAYERS ══════════════════════════════════════════════ -->
+<div class="noise" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="gridlines" aria-hidden="true"></div>
+
+<!-- ══ CUSTOM CURSOR ═════════════════════════════════════════════════ -->
+<div id="cursor" aria-hidden="true">
+  <div id="cursor-glow"></div>
+  <div id="cursor-ring"><span id="cursor-label"></span></div>
+  <div id="cursor-dot"></div>
+</div>
+
+<!-- ══ SCROLL PROGRESS ═══════════════════════════════════════════════ -->
+<div id="progress-wrap" aria-hidden="true">
+  <div id="progress-bar"></div>
+  <div id="progress-num">000</div>
+</div>
+
+<!-- ══ PRELOADER ═════════════════════════════════════════════════════ -->
+<div id="preloader" aria-hidden="true">
+  <div class="prep__inner">
+    <div class="prep__ring"></div>
+    <div class="prep__delta">Δt</div>
+    <div class="prep__count" id="prepCount">000</div>
+    <div class="prep__label" data-scramble="CALIBRATING TEMPORAL INDEX">CALIBRATING TEMPORAL INDEX</div>
+  </div>
+</div>
+
+<!-- ══ NAVIGATION ════════════════════════════════════════════════════ -->
+<header id="nav" class="fixed top-0 left-0 right-0 z-[70]">
+  <div class="nav__inner mx-auto flex max-w-[1600px] items-center justify-between gap-6 px-5 py-4 md:px-10">
+    <a href="#top" class="nav-link group flex items-center gap-3">
+      <span class="mark relative flex h-9 w-9 items-center justify-center rounded-full border border-platin/25">
+        <span class="mark__hand"></span>
+        <span class="h-1 w-1 rounded-full bg-acid"></span>
+      </span>
+      <span class="flex flex-col leading-none">
+        <span class="font-display text-[19px] tracking-[0.30em]">CHRONOS</span>
+        <span class="font-mono text-[8px] tracking-[0.30em] text-dim">LABORATORIUM · ZRH</span>
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-8 lg:flex" aria-label="Primary">
+      <a class="nav-link" href="#instrument">Instrument</a>
+      <a class="nav-link" href="#dilation">Dilatation</a>
+      <a class="nav-link" href="#calculator">Calculator</a>
+      <a class="nav-link" href="#chambers">Chambers</a>
+      <a class="nav-link" href="#reports">Field&nbsp;Reports</a>
+    </nav>
+
+    <div class="flex items-center gap-4">
+      <div class="hidden items-center gap-2 border border-platin/12 px-3 py-2 sm:flex">
+        <span class="live-dot"></span>
+        <span class="font-mono text-[11px] tracking-[0.18em] text-steel">ZRH</span>
+        <span class="font-mono text-[11px] tracking-[0.18em] text-platin" id="clockZrh">00:00:00</span>
+      </div>
+      <a href="#reserve" data-cursor="book" class="btn-acid group">
+        <span>Reserve a chamber</span>
+        <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+      </a>
+      <button id="burger" class="nav-burger lg:hidden" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="nav__hairline"></div>
+</header>
+
+<!-- ══ MOBILE MENU ═══════════════════════════════════════════════════ -->
+<div id="menu" class="menu" aria-hidden="true">
+  <div class="menu__top">
+    <span class="font-mono text-[10px] tracking-[0.3em] text-dim">INDEX</span>
+    <button id="menuClose" class="menu__close" aria-label="Close menu"><i data-lucide="x"></i></button>
+  </div>
+  <nav class="menu__nav" aria-label="Mobile">
+    <a href="#instrument"><span class="num">01</span>Instrument</a>
+    <a href="#dilation"><span class="num">02</span>Dilatation</a>
+    <a href="#calculator"><span class="num">03</span>Calculator</a>
+    <a href="#chambers"><span class="num">04</span>Chambers</a>
+    <a href="#reports"><span class="num">05</span>Field Reports</a>
+    <a href="#reserve"><span class="num">06</span>Reserve</a>
+  </nav>
+  <div class="menu__foot font-mono text-[10px] leading-relaxed text-dim">
+    CHRONOS AG · Bahnhofstrasse 114 · 8001 Zürich<br />Vault hours: perpetual
+  </div>
+</div>
+
+<main>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════════════════════ -->
+<section id="hero" class="hero relative min-h-[100svh] w-full overflow-hidden">
+  <canvas id="webgl" class="webgl" aria-hidden="true"></canvas>
+  <div class="hero__ghost font-display" aria-hidden="true">Δt</div>
+
+  <div class="relative z-10 mx-auto flex min-h-[100svh] max-w-[1600px] flex-col justify-end px-5 pb-10 pt-32 md:px-10 md:pb-14">
+
+    <div class="hero__meta mb-8 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <span class="eyebrow"><span class="dot"></span>Established 1847 — still running late</span>
+      <span class="eyebrow eyebrow--ghost">ISO ΔT 47001 certified</span>
+      <span class="eyebrow eyebrow--ghost">CERN-adjacent vault</span>
+    </div>
+
+    <h1 class="hero__h1 font-display">
+      <span class="line line--1" data-kinetic>Buy back</span>
+      <span class="line line--2" data-kinetic>the hours</span>
+      <span class="line line--3" data-kinetic>you were owed.</span>
+    </h1>
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-6 xl:col-span-5">
+        <p class="hero__lede">
+          CHRONOS is a Swiss laboratory for <em class="font-display italic text-acid">time dilation</em>.
+          We broker unused hours from parallel branches of your own week, refine them to
+          94% focus-grade, seal them in titanium, and courier them to your desk before the
+          espresso cools.
+        </p>
+
+        <div class="mt-9 flex flex-wrap items-center gap-3">
+          <a href="#calculator" data-cursor="run" class="btn-acid btn-acid--lg">
+            <span>Compute your deficit</span><i data-lucide="gauge" class="h-4 w-4"></i>
+          </a>
+          <a href="#dilation" data-cursor="view" class="btn-ghost btn-ghost--lg">
+            <span>How dilation works</span><i data-lucide="arrow-down" class="h-4 w-4"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- LIVE DELIVERY FEED -->
+      <div class="hidden lg:col-span-4 lg:block xl:col-start-9">
+        <div class="feed" id="feed">
+          <div class="feed__head">
+            <span class="live-dot"></span>
+            <span class="font-mono text-[10px] tracking-[0.26em] text-steel">LIVE DELIVERY LEDGER</span>
+            <span class="font-mono text-[10px] text-dim" id="feedTick">—</span>
+          </div>
+          <ul id="feedList" class="feed__list"></ul>
+          <div class="feed__foot">
+            <span>Drift index</span>
+            <span class="text-acid" id="driftVal">0.0031 ppm</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HERO SPEC STRIP -->
+    <div class="hero__strip mt-12 grid grid-cols-2 border-t border-platin/12 md:mt-16 md:grid-cols-4">
+      <div class="spec"><span class="spec__k">Surplus delivered</span><span class="spec__v"><em data-count="2190">0</em> h</span></div>
+      <div class="spec"><span class="spec__k">Founders dilated</span><span class="spec__v"><em data-count="487">0</em></span></div>
+      <div class="spec"><span class="spec__k">Temporal drift</span><span class="spec__v"><em data-count="0.0031" data-dec="4">0</em> ppm</span></div>
+      <div class="spec"><span class="spec__k">Chambers live</span><span class="spec__v"><em data-count="11">0</em> / 14</span></div>
+    </div>
+  </div>
+
+  <div class="scrollcue" aria-hidden="true">
+    <span class="scrollcue__line"></span>
+    <span class="font-mono text-[9px] tracking-[0.3em] text-dim">SCROLL</span>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     MARQUEE
+═══════════════════════════════════════════════════════════════════ -->
+<section class="marquee-wrap border-y border-platin/12 bg-ink/60 py-4" aria-hidden="true">
+  <div class="marquee" id="marquee">
+    <div class="marquee__track">
+      <span>TEMPORAL ARBITRAGE</span><span class="ast">✳</span>
+      <span>Caffeine-free side effects</span><span class="ast">✳</span>
+      <span>Swiss-machined since 1847</span><span class="ast">✳</span>
+      <span>ΔT REFUNDED IF DETECTED</span><span class="ast">✳</span>
+      <span>Refined to 94% focus-grade</span><span class="ast">✳</span>
+      <span>Vaulted in Meyrin</span><span class="ast">✳</span>
+    </div>
+    <div class="marquee__track" aria-hidden="true">
+      <span>TEMPORAL ARBITRAGE</span><span class="ast">✳</span>
+      <span>Caffeine-free side effects</span><span class="ast">✳</span>
+      <span>Swiss-machined since 1847</span><span class="ast">✳</span>
+      <span>ΔT REFUNDED IF DETECTED</span><span class="ast">✳</span>
+      <span>Refined to 94% focus-grade</span><span class="ast">✳</span>
+      <span>Vaulted in Meyrin</span><span class="ast">✳</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     MANIFESTO — sticky two column
+═══════════════════════════════════════════════════════════════════ -->
+<section id="manifesto" class="relative mx-auto max-w-[1600px] px-5 py-24 md:px-10 md:py-36">
+  <div class="grid gap-14 lg:grid-cols-12 lg:gap-16">
+
+    <div class="lg:col-span-5">
+      <div class="lg:sticky lg:top-28">
+        <span class="kicker"><em>01</em> — The Premise</span>
+        <h2 class="section-h mt-6" data-reveal-lines>
+          Nobody runs out of money.<br />They run out of <span class="italic text-acid">hours</span>.
+        </h2>
+        <div class="mt-10 overflow-hidden rounded-sm border border-platin/12">
+          <img src="https://picsum.photos/seed/chronos-watchmaker-hands/900/1100" alt="Watchmaker's hands assembling a chronometer movement"
+               class="kenburns h-[320px] w-full object-cover opacity-70 md:h-[440px]" loading="lazy" />
+        </div>
+        <div class="mt-6 grid grid-cols-3 gap-px overflow-hidden border border-platin/12 bg-platin/10">
+          <div class="stat-cell"><b data-count="80">0</b><span>h / wk observed ceiling</span></div>
+          <div class="stat-cell"><b data-count="176">0</b><span>h avg. weekly leak</span></div>
+          <div class="stat-cell"><b data-count="9">0</b><span>min to first sip</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-6 lg:col-start-7">
+      <p class="dropcap" data-reveal-lines>
+        The modern founder does not have a productivity problem. She has a <span class="text-acid">volume</span> problem —
+        ninety hours of intent pressed into a container that was machined to hold twenty-four. Something has to
+        spill. Usually it is sleep. Then depth. Then the year.
+      </p>
+      <p class="mt-7 text-steel" data-reveal-lines>
+        In 1847 a horologist in the Vieille Ville built a escapement that lost one second every nine years and
+        refused to sell it, arguing that precision sold to the impatient becomes a weapon. We kept his workshop.
+        We kept the refusal. We simply found a way to manufacture the missing interval itself.
+      </p>
+      <p class="mt-7 text-steel" data-reveal-lines>
+        A CHRONOS prescription is not coaching, not nootropics, not a calendar hack. It is a measured, sealed,
+        insured quantity of additional duration — extracted under supervision, refined against your own
+        circadian signature, and delivered in a 400 g titanium cylinder that hums at 432 Hz when it is full.
+      </p>
+
+      <div class="mt-12 grid gap-px overflow-hidden rounded-sm border border-platin/12 bg-platin/10 sm:grid-cols-2">
+        <div class="p-7 bg-ink">
+          <i data-lucide="gauge" class="h-5 w-5 text-acid"></i>
+          <h3 class="mt-5 font-display text-2xl">Measured, not promised</h3>
+          <p class="mt-3 text-sm leading-relaxed text-steel">Every vial ships with an interferometer certificate. If the delivered Δt deviates beyond 3 ppm, the batch is destroyed and rebrokered at our cost.</p>
+        </div>
+        <div class="p-7 bg-ink">
+          <i data-lucide="shield-check" class="h-5 w-5 text-acid"></i>
+          <h3 class="mt-5 font-display text-2xl">Reversible within 9 hours</h3>
+          <p class="mt-3 text-sm leading-relaxed text-steel">Dilatation is non-binding. Open the counter-valve and the hours return to their origin branch, unspent. Roughly 4% of clients do this. We respect them.</p>
+        </div>
+      </div>
+
+      <figure class="mt-12 border-l border-acid/50 pl-7">
+        <blockquote class="font-display text-2xl italic leading-snug text-platin md:text-3xl">
+          “Time is the only raw material we cannot mine, refine or import. So we learned to <span class="text-acid">borrow it from the version of you who wasn’t going to use it.</span>”
+        </blockquote>
+        <figcaption class="mt-4 font-mono text-[10px] tracking-[0.26em] text-dim">
+          DR. INES BRACKEGE — DIRECTOR OF DILATION, CHRONOS AG
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     BENTO — THE INSTRUMENT
+═══════════════════════════════════════════════════════════════════ -->
+<section id="instrument" class="relative border-t border-platin/12 bg-ink/40 px-5 py-24 md:px-10 md:py-32">
+  <div class="mx-auto max-w-[1600px]">
+
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div>
+        <span class="kicker"><em>02</em> — The Instrument</span>
+        <h2 class="section-h mt-6 max-w-3xl" data-reveal-lines>An apparatus of four chambers, cut from a single billet of Alpine steel.</h2>
+      </div>
+      <p class="max-w-sm text-sm leading-relaxed text-steel" data-reveal>
+        Each unit is finished by hand in the same valley where the original escapement was filed. Serial numbers
+        are cut into the baseplate, not printed on a label.
+      </p>
+    </div>
+
+    <div class="bento mt-14">
+
+      <!-- CARD A — big -->
+      <article class="bento-a group relative overflow-hidden rounded-sm border border-platin/12 bg-smoke/60" data-reveal>
+        <div class="absolute inset-0">
+          <img src="https://picsum.photos/seed/chronos-dilation-chamber/1200/1400" alt="The interior of a CHRONOS dilation chamber"
+               class="kenburns h-full w-full object-cover opacity-40 transition-opacity duration-700 group-hover:opacity-60" loading="lazy" />
+          <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/60 to-transparent"></div>
+        </div>
+        <div class="relative flex h-full min-h-[420px] flex-col justify-between p-7 md:p-9">
+          <div class="flex items-start justify-between">
+            <span class="badge">01 / Chamber</span>
+            <i data-lucide="radiation" class="h-5 w-5 text-acid/70"></i>
+          </div>
+          <div>
+            <h3 class="font-display text-4xl leading-none md:text-6xl">The Dilation<br /><span class="italic">Chamber</span></h3>
+            <p class="mt-5 max-w-md text-sm leading-relaxed text-steel">
+              A 3.2 m³ vacuum cavity lined with 4,096 niobium vanes. Subject reclines; field ramps to
+              0.71 T over eleven minutes; the week bends without your knowing it moved.
+            </p>
+            <dl class="mt-7 grid grid-cols-3 gap-px overflow-hidden rounded-sm bg-platin/10">
+              <div class="mini-cell"><b>0.71<span>T</span></b><span>Field peak</span></div>
+              <div class="mini-cell"><b>11<span>min</span></b><span>Ramp</span></div>
+              <div class="mini-cell"><b>4096</b><span>Vanes</span></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD B — telemetry -->
+      <article class="bento-b group relative overflow-hidden rounded-sm border border-platin/12 bg-ink p-7" data-reveal>
+        <span class="badge">02 / Signal</span>
+        <h3 class="mt-12 font-display text-3xl leading-none">Circadian<br />Telemetry</h3>
+        <p class="mt-4 text-sm leading-relaxed text-steel">
+          14 nights of HRV, core temperature and REM latency. We don’t dilate a body we haven’t read.
+        </p>
+        <div class="bars mt-8" id="bars" aria-hidden="true"></div>
+        <div class="mt-3 flex justify-between font-mono text-[9px] tracking-widest text-dim">
+          <span>MON</span><span>WED</span><span>FRI</span><span>SUN</span>
+        </div>
+      </article>
+
+      <!-- CARD C — drift -->
+      <article class="bento-c group relative overflow-hidden rounded-sm border border-platin/12 bg-ink p-7" data-reveal>
+        <span class="badge">03 / Warranty</span>
+        <div class="mt-12 flex items-baseline gap-3">
+          <span class="font-display text-[76px] leading-[0.8] text-acid md:text-[104px]">3</span>
+          <span class="font-mono text-xs tracking-[0.22em] text-steel">PPM<br />MAX DRIFT</span>
+        </div>
+        <p class="mt-6 text-sm leading-relaxed text-steel">
+          Anything wider and we didn’t deliver time — we delivered a rumor of time. Drift is logged,
+          notarised, and refunded hourly.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-2">
+          <span class="tag">Notarised</span><span class="tag">Insured to CHF 4M</span><span class="tag">Reversible</span>
+        </div>
+      </article>
+
+      <!-- CARD D — wide -->
+      <article class="bento-d group relative overflow-hidden rounded-sm border border-platin/12 bg-smoke/50" data-reveal>
+        <div class="grid h-full md:grid-cols-12">
+          <div class="relative md:col-span-5">
+            <img src="https://picsum.photos/seed/chronos-titanium-vault-door/900/700" alt="Titanium vault door of the CHRONOS time bank"
+                 class="kenburns h-56 w-full object-cover opacity-45 md:h-full" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-r from-obsidian/20 to-ink md:bg-gradient-to-r"></div>
+          </div>
+          <div class="p-7 md:col-span-7 md:p-10">
+            <span class="badge">04 / The Bank</span>
+            <h3 class="mt-10 font-display text-3xl leading-none md:text-5xl">The Vault at Meyrin</h3>
+            <p class="mt-4 max-w-xl text-sm leading-relaxed text-steel">
+              Surplus hours arrive unrefined — fragmented, caffeinated, faintly anxious. They rest in a
+              40-metre-deep cavity beneath the ring tunnel until their noise floor drops below −92 dB.
+              Only then are they fit to be poured.
+            </p>
+            <ul class="mt-8 grid gap-3 sm:grid-cols-2">
+              <li class="tick"><i data-lucide="check"></i><span>40 m below the ring tunnel</span></li>
+              <li class="tick"><i data-lucide="check"></i><span>−92 dB noise floor</span></li>
+              <li class="tick"><i data-lucide="check"></i><span>Quorum-signed decanting</span></li>
+              <li class="tick"><i data-lucide="check"></i><span>Swiss Federal ΔT registry</span></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PINNED STACKED STORY — HOW TIME DILATION WORKS
+═══════════════════════════════════════════════════════════════════ -->
+<section id="dilation" class="relative border-t border-platin/12">
+  <div class="mx-auto max-w-[1600px] px-5 pt-24 md:px-10 md:pt-32">
+    <span class="kicker"><em>03</em> — Protocol</span>
+    <h2 class="section-h mt-6 max-w-4xl" data-reveal-lines>How time dilation actually works</h2>
+    <p class="mt-6 max-w-2xl text-steel" data-reveal>
+      Four movements, executed in sequence, supervised by a duty physicist. Total bench time: nineteen hours.
+      Perceived by the client as a single, unusually clean Tuesday.
+    </p>
+  </div>
+
+  <div class="stack mx-auto mt-16 max-w-[1600px] px-5 pb-[22vh] md:px-10" id="stack">
+
+    <article class="stack__item" style="--i:0">
+      <div class="cardx">
+        <div class="cardx__media">
+          <img src="https://picsum.photos/seed/chronos-calibration-eeg/1000/1200" alt="Calibration suite with neural telemetry rig" loading="lazy" />
+          <span class="cardx__stamp">01 / 04</span>
+        </div>
+        <div class="cardx__body">
+          <h3 class="cardx__title"><span>Calibration</span></h3>
+          <p class="cardx__lede">Ninety minutes on the telemetry chair. We map the exact architecture of your attention — where it breaks, where it lies to you.</p>
+          <p class="cardx__text">A 128-electrode cap runs you through a simulated release cycle. Simultaneously, a femoral probe logs core temperature at 40 Hz. The output is a signature: a 40-page document describing, in unflattering detail, the precise hours at which you are technically present but functionally absent.</p>
+          <dl class="cardx__specs">
+            <div><dt>Duration</dt><dd>90 min</dd></div>
+            <div><dt>Sensors</dt><dd>128 ch</dd></div>
+            <div><dt>Output</dt><dd>Signature №</dd></div>
+          </dl>
+        </div>
+      </div>
+    </article>
+
+    <article class="stack__item" style="--i:1">
+      <div class="cardx">
+        <div class="cardx__media">
+          <img src="https://picsum.photos/seed/chronos-extraction-copper-coils/1000/1200" alt="Copper extraction coils in a vacuum chamber" loading="lazy" />
+          <span class="cardx__stamp">02 / 04</span>
+        </div>
+        <div class="cardx__body">
+          <h3 class="cardx__title"><span>Extraction</span></h3>
+          <p class="cardx__lede">We identify branches of your week where the hours were going to be spent on nothing in particular — and take them.</p>
+          <p class="cardx__text">Between 02:00 and 04:10 you are, statistically, not shipping. Neither are the eleven hours dissolved into stand-ups that could have been a paragraph. These intervals are brokered under a mutual-abandonment clause, co-signed by your future self, who is invariably relieved.</p>
+          <dl class="cardx__specs">
+            <div><dt>Yield</dt><dd>14–80 h/wk</dd></div>
+            <div><dt>Loss</dt><dd>0.6 h</dd></div>
+            <div><dt>Clause</dt><dd>MAB-ΔT</dd></div>
+          </dl>
+        </div>
+      </div>
+    </article>
+
+    <article class="stack__item" style="--i:2">
+      <div class="cardx">
+        <div class="cardx__media">
+          <img src="https://picsum.photos/seed/chronos-distillation-amber-liquid/1000/1200" alt="Amber liquid being distilled in laboratory glassware" loading="lazy" />
+          <span class="cardx__stamp">03 / 04</span>
+        </div>
+        <div class="cardx__body">
+          <h3 class="cardx__title"><span>Distillation</span></h3>
+          <p class="cardx__lede">Raw borrowed time is jittery. It has to be stripped of borrowed-anxiety before anyone can work inside it.</p>
+          <p class="cardx__text">Triple-pass fractional refinement at 0.71 T. Pass one removes urgency. Pass two removes the phantom notification sound. Pass three — the expensive one — concentrates the interval to 94% focus-grade, the highest density a human nervous system will accept without filing a complaint.</p>
+          <dl class="cardx__specs">
+            <div><dt>Passes</dt><dd>3</dd></div>
+            <div><dt>Grade</dt><dd>94% FGC</dd></div>
+            <div><dt>Bench</dt><dd>11 h</dd></div>
+          </dl>
+        </div>
+      </div>
+    </article>
+
+    <article class="stack__item" style="--i:3">
+      <div class="cardx">
+        <div class="cardx__media">
+          <img src="https://picsum.photos/seed/chronos-courier-night-delivery/1000/1200" alt="Night courier delivering a sealed case through a city street" loading="lazy" />
+          <span class="cardx__stamp">04 / 04</span>
+        </div>
+        <div class="cardx__body">
+          <h3 class="cardx__title"><span>Delivery</span></h3>
+          <p class="cardx__lede">A 400 g titanium cylinder, 41 mm, knurled collar. It hums at 432 Hz while full and is silent once empty.</p>
+          <p class="cardx__lede cardx__lede--sub">Uncap it, breathe, and begin. The hours unfold around you at roughly 1.0000034× subjective density — enough that a three-hour block behaves like four, never enough that you notice the seam. Couriers operate in eleven Swiss cantons and, by special dispensation, one district in Berlin.</p>
+          <dl class="cardx__specs">
+            <div><dt>Mass</dt><dd>400 g</dd></div>
+            <div><dt>Tone</dt><dd>432 Hz</dd></div>
+            <div><dt>Lead time</dt><dd>6 days</dd></div>
+          </dl>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     INTERACTIVE CALCULATOR
+═══════════════════════════════════════════════════════════════════ -->
+<section id="calculator" class="calc relative border-t border-platin/12 bg-ink/70 px-5 py-24 md:px-10 md:py-32">
+  <div class="mx-auto max-w-[1600px]">
+
+    <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+      <div>
+        <span class="kicker"><em>04</em> — Prescription Engine</span>
+        <h2 class="section-h mt-6 max-w-3xl" data-reveal-lines>How many hours are you actually short?</h2>
+      </div>
+      <p class="max-w-sm text-sm leading-relaxed text-steel" data-reveal>
+        Move the slider to your honest weekly deficit — not your aspirational one. The engine recalculates
+        pricing, cognitive yield and expected shipped output in real time.
+      </p>
+    </div>
+
+    <div class="mt-14 grid gap-px overflow-hidden rounded-sm border border-platin/12 bg-platin/10 lg:grid-cols-12">
+
+      <!-- DIAL + PRICE -->
+      <div class="relative bg-obsidian p-7 md:p-10 lg:col-span-5">
+        <div class="flex items-center justify-between">
+          <span class="badge">Prescription tier</span>
+          <span class="live-dot"></span>
+        </div>
+
+        <div class="dial-wrap mx-auto mt-6">
+          <svg id="dial" class="dial" viewBox="0 0 320 320" role="img" aria-label="Deficit dial">
+            <circle class="dial-track" cx="160" cy="160" r="132" transform="rotate(135 160 160)" />
+            <circle id="dialFill" class="dial-fill" cx="160" cy="160" r="132" transform="rotate(135 160 160)" />
+            <g id="dialTicks"></g>
+            <circle id="dialKnob" class="dial-knob" cx="160" cy="292" r="6.5" />
+          </svg>
+          <div class="dial-center">
+            <div class="font-mono text-[10px] tracking-[0.3em] text-dim">DEFICIT</div>
+            <div class="dial-center__val"><span id="hoursVal">22</span><em>h</em></div>
+            <div class="font-mono text-[10px] tracking-[0.26em] text-acid" id="tierVal">STANDARD DILATION</div>
+          </div>
+        </div>
+
+        <div class="mt-8 border-t border-platin/12 pt-7">
+          <div class="flex items-end justify-between gap-4">
+            <div>
+              <div class="font-mono text-[10px] tracking-[0.26em] text-dim">CONTRACTED SUBSCRIPTION</div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="font-display text-[42px] leading-none md:text-[58px]" id="priceVal">CHF 10,675</span>
+                <span class="font-mono text-xs text-steel">/ month</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3 font-mono text-[11px] leading-relaxed text-dim">
+            Setup &amp; chamber fitting <span class="text-steel">CHF 3,400</span> · one-time ·
+            <span class="text-acid">refundable to 30 days</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTROLS + OUTPUTS -->
+      <div class="bg-obsidian p-7 md:p-10 lg:col-span-7">
+
+        <label for="hours" class="font-mono text-[10px] tracking-[0.3em] text-dim">
+          WEEKLY SURPLUS REQUESTED — <span class="text-platin">4 H → 80 H</span>
+        </label>
+
+        <div class="slider-wrap mt-6">
+          <div class="slider-rail">
+            <div class="slider-fill" id="sliderFill"></div>
+            <div class="slider-pip" style="--p:.000"></div>
+            <div class="slider-pip" style="--p:.105"></div>
+            <div class="slider-pip" style="--p:.211"></div>
+            <div class="slider-pip" style="--p:.316"></div>
+            <div class="slider-pip" style="--p:.421"></div>
+            <div class="slider-pip" style="--p:.526"></div>
+            <div class="slider-pip" style="--p:.632"></div>
+            <div class="slider-pip" style="--p:.737"></div>
+            <div class="slider-pip" style="--p:.842"></div>
+            <div class="slider-pip" style="--p:.947"></div>
+            <div class="slider-pip" style="--p:1"></div>
+          </div>
+          <input id="hours" class="slider-input" type="range" min="4" max="80" step="1" value="22"
+                 aria-label="Surplus hours requested per week" />
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button class="chip" data-set="8">Microdose · 8 h</button>
+          <button class="chip" data-set="22">Standard · 22 h</button>
+          <button class="chip" data-set="45">Deep field · 45 h</button>
+          <button class="chip" data-set="80">Singularitas · 80 h</button>
+        </div>
+
+        <div class="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-platin/12 bg-platin/10 lg:grid-cols-4">
+          <div class="out">
+            <span class="out__k">Cognitive boost</span>
+            <span class="out__v"><em id="cogVal">22.8</em><i>%</i></span>
+            <span class="out__note">working-memory n-back</span>
+          </div>
+          <div class="out">
+            <span class="out__k">Features shipped</span>
+            <span class="out__v"><em id="featVal">51</em></span>
+            <span class="out__note">per quarter, merged</span>
+          </div>
+          <div class="out">
+            <span class="out__k">Hours returned / yr</span>
+            <span class="out__v"><em id="yearVal">1144</em></span>
+            <span class="out__note">≈ <span id="weeksVal">23</span> full weeks</span>
+          </div>
+          <div class="out">
+            <span class="out__k">Sleep recovered</span>
+            <span class="out__v"><em id="sleepVal">7.5</em><i>h</i></span>
+            <span class="out__note">per week, consolidated</span>
+          </div>
+        </div>
+
+        <div class="mt-8">
+          <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.24em] text-dim">
+            <span>SOCIAL &amp; SYSTEMIC COLLATERAL</span>
+            <span id="riskLabel" class="text-acid">RISK PROFILE: LOW</span>
+          </div>
+          <ul class="mt-5 space-y-3" id="collateral"></ul>
+        </div>
+
+        <div class="mt-9 flex flex-wrap items-center gap-4 border-t border-platin/12 pt-8">
+          <button id="toReserve" data-cursor="book" class="btn-acid btn-acid--lg">
+            <span>Reserve this setting</span><i data-lucide="arrow-right" class="h-4 w-4"></i>
+          </button>
+          <p class="max-w-xs text-[11px] leading-relaxed text-dim">
+            Indicative only. Final prescription requires 90-minute calibration and countersignature by two
+            duty physicists.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     CHAMBERS — hover-preview list
+═══════════════════════════════════════════════════════════════════ -->
+<section id="chambers" class="relative border-t border-platin/12 px-5 py-24 md:px-10 md:py-32">
+  <div class="mx-auto max-w-[1600px]">
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div>
+        <span class="kicker"><em>05</em> — Locations</span>
+        <h2 class="section-h mt-6" data-reveal-lines>Eleven live chambers<br />one waiting list</h2>
+      </div>
+      <p class="max-w-xs font-mono text-[11px] leading-relaxed text-dim" data-reveal>
+        Hover a row to preview the room. Queue positions refresh every 40 minutes from the Federal ΔT registry.
+      </p>
+    </div>
+
+    <ul class="rows mt-14" id="rows">
+      <li class="row" data-cursor="view" data-img="chamber-zurich-vacuum" data-meta="Flagship · sub-level 4" data-cap="80 h/wk">
+        <span class="row__n">01</span>
+        <span class="row__city">Zürich<span class="row__sub">Bahnhofstrasse 114</span></span>
+        <span class="row__meta">Flagship · 4096 vanes</span>
+        <span class="row__cap">80 h / wk</span>
+        <span class="row__q">queue 11</span>
+        <i data-lucide="arrow-up-right" class="row__ar"></i>
+      </li>
+      <li class="row" data-cursor="view" data-img="chamber-geneva-lakefront-lab" data-meta="Lakefront" data-cap="60 h/wk">
+        <span class="row__n">02</span>
+        <span class="row__city">Genève<span class="row__sub">Quai du Mont-Blanc 21</span></span>
+        <span class="row__meta">Lakefront · low-noise</span>
+        <span class="row__cap">60 h / wk</span>
+        <span class="row__q">queue 07</span>
+        <i data-lucide="arrow-up-right" class="row__ar"></i>
+      </li>
+      <li class="row" data-cursor="view" data-img="chamber-basel-brick-workshop" data-meta="Old town workshop" data-cap="48 h/wk">
+        <span class="row__n">03</span>
+        <span class="row__city">Basel<span class="row__sub">Aeschenvorstadt 3</span></span>
+        <span class="row__meta">Heritage bench · 1847</span>
+        <span class="row__cap">48 h / wk</span>
+        <span class="row__q">queue 04</span>
+        <i data-lucide="arrow-up-right" class="row__ar"></i>
+      </li>
+      <li class="row" data-cursor="view" data-img="chamber-lausanne-glass-corridor" data-meta="Glass corridor" data-cap="52 h/wk">
+        <span class="row__n">04</span>
+        <span class="row__city">Lausanne<span class="row__sub">Rue de la Gare 9</span></span>
+        <span class="row__meta">Night-run only</span>
+        <span class="row__cap">52 h / wk</span>
+        <span class="row__q">queue 09</span>
+        <i data-lucide="arrow-up-right" class="row__ar"></i>
+      </li>
+      <li class="row" data-cursor="view" data-img="chamber-zermatt-alpine-vault" data-meta="Alpine vault" data-cap="80 h/wk">
+        <span class="row__n">05</span>
+        <span class="row__city">Zermatt<span class="row__sub">Sub-level alpine vault</span></span>
+        <span class="row__meta">Granite · −92 dB</span>
+        <span class="row__cap">80 h / wk</span>
+        <span class="row__q">queue 02</span>
+        <i data-lucide="arrow-up-right" class="row__ar"></i>
+      </li>
+      <li class="row" data-cursor="view" data-img="chamber-meyrin-ring-tunnel" data-meta="CERN-adjacent" data-cap="80 h/wk">
+        <span class="row__n">06</span>
+        <span class="row__city">Meyrin<span class="row__sub">Ring tunnel, gate 7</span></span>
+        <span class="row__meta">The Vault · by quorum</span>
+        <span class="row__cap">80 h / wk</span>
+        <span class="row__q">closed</span>
+        <i data-lucide="arrow-up-right" class="row__ar"></i>
+      </li>
+      <li class="row" data-cursor="view" data-img="chamber-lugano-palm-basement" data-meta="Ticino" data-cap="36 h/wk">
+        <span class="row__n">07</span>
+        <span class="row__city">Lugano<span class="row__sub">Via Nassa 12</span></span>
+        <span class="row__meta">Seasonal · Apr–Oct</span>
+        <span class="row__cap">36 h / wk</span>
+        <span class="row__q">queue 03</span>
+        <i data-lucide="arrow-up-right" class="row__ar"></i>
+      </li>
+    </ul>
+  </div>
+
+  <div id="rowPreview" class="preview" aria-hidden="true">
+    <img id="rowPreviewImg" src="https://picsum.photos/seed/chamber-zurich-vacuum/560/700" alt="" />
+    <div class="preview__cap"><span id="rowPreviewMeta"></span></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     FIELD REPORTS
+═══════════════════════════════════════════════════════════════════ -->
+<section id="reports" class="relative border-t border-platin/12 bg-ink/40 px-5 py-24 md:px-10 md:py-32">
+  <div class="mx-auto max-w-[1600px]">
+    <span class="kicker"><em>06</em> — Field Reports</span>
+    <h2 class="section-h mt-6 max-w-3xl" data-reveal-lines>What the dilated report back</h2>
+
+    <div class="mt-14 grid gap-5 md:grid-cols-12">
+
+      <article class="report md:col-span-7" data-reveal>
+        <div class="flex items-start justify-between gap-6">
+          <p class="font-display text-[26px] leading-[1.25] text-platin md:text-[34px]">
+            “I shipped in February what my old roadmap had queued for August. The strange part isn’t the
+            output — it’s that I remember <span class="italic text-acid">all of it</span>. Nothing blacked out.”
+          </p>
+          <span class="font-mono text-[10px] tracking-[0.26em] text-dim">№&nbsp;0412</span>
+        </div>
+        <footer class="report__foot">
+          <img src="https://picsum.photos/seed/founder-portrait-noemi/160/160" alt="Portrait of Noëmi Aeschlimann" loading="lazy" />
+          <div>
+            <b>Noëmi Aeschlimann</b>
+            <span>Co-founder &amp; CTO · Verdant Systems, Zürich</span>
+          </div>
+          <div class="report__metric"><em data-count="63">0</em><span>h / wk · 14 months</span></div>
+        </footer>
+      </article>
+
+      <article class="report md:col-span-5" data-reveal>
+        <p class="text-lg leading-snug text-platin">
+          “Our infra bill dropped 31%. Turns out every emergency was a scheduling emergency wearing
+          an engineering costume.”
+        </p>
+        <footer class="report__foot">
+          <img src="https://picsum.photos/seed/engineer-portrait-tobias/160/160" alt="Portrait of Tobias Reinhardt" loading="lazy" />
+          <div><b>Tobias Reinhardt</b><span>VP Engineering · Helia Compute, Basel</span></div>
+          <div class="report__metric"><em data-count="38">0</em><span>h / wk</span></div>
+        </footer>
+      </article>
+
+      <article class="report report--dark md:col-span-4" data-reveal>
+        <span class="badge">Zermatt vault</span>
+        <p class="mt-8 text-lg leading-snug text-platin">
+          “Eleven hours a week. I used them to learn to cook properly and to answer my mother.
+          Zero features. Best investment of the decade.”
+        </p>
+        <footer class="report__foot">
+          <img src="https://picsum.photos/seed/designer-portrait-lena/160/160" alt="Portrait of Lena Burki" loading="lazy" />
+          <div><b>Lena Burki</b><span>Independent designer, Lausanne</span></div>
+        </footer>
+      </article>
+
+      <article class="report md:col-span-4" data-reveal>
+        <p class="text-lg leading-snug text-platin">
+          “I was sceptical of the hum. Now the silence of an empty cylinder bothers me more than
+          the expense ever did.”
+        </p>
+        <footer class="report__foot">
+          <img src="https://picsum.photos/seed/founder-portrait-marek/160/160" alt="Portrait of Marek Soland" loading="lazy" />
+          <div><b>Marek Soland</b><span>Founder · Kestrel Bio, Meyrin</span></div>
+          <div class="report__metric"><em data-count="71">0</em><span>h / wk</span></div>
+        </footer>
+      </article>
+
+      <article class="report report--quote md:col-span-4" data-reveal>
+        <div class="flex h-full flex-col justify-between">
+          <div>
+            <div class="font-display text-[64px] leading-none text-acid">94%</div>
+            <p class="mt-4 text-sm leading-relaxed text-steel">of subscribers renew after the first quarter —
+              the highest retention of any CHRONOS instrument in 178 years.</p>
+          </div>
+          <div class="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-sm bg-platin/10">
+            <div class="mini-cell"><b>487</b><span>Dilated</span></div>
+            <div class="mini-cell"><b>0</b><span>Paradoxes</span></div>
+            <div class="mini-cell"><b>4.9</b><span>ΔT / 5</span></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     RESERVE
+═══════════════════════════════════════════════════════════════════ -->
+<section id="reserve" class="relative border-t border-platin/12 px-5 py-24 md:px-10 md:py-32">
+  <div class="mx-auto grid max-w-[1600px] gap-14 lg:grid-cols-12 lg:gap-16">
+
+    <div class="lg:col-span-5">
+      <span class="kicker"><em>07</em> — Reservation</span>
+      <h2 class="section-h mt-6" data-reveal-lines>Request an audience with the duty physicist</h2>
+      <p class="mt-6 text-steel" data-reveal>
+        Applications are read by a human, twice. If your deficit is genuine and your calendar is
+        defensible, we will offer you a fitting at the chamber nearest your sleep.
+      </p>
+
+      <ul class="mt-10 space-y-px overflow-hidden rounded-sm border border-platin/12 bg-platin/10">
+        <li class="step"><span>01</span><div><b>Submission</b><p>Within 40 minutes of receipt, logged against the Federal registry.</p></div></li>
+        <li class="step"><span>02</span><div><b>Reading</b><p>Two physicists, independently. Disagreement means a phone call.</p></div></li>
+        <li class="step"><span>03</span><div><b>Fitting</b><p>90 minutes on the telemetry chair. Bring the charger you hate.</p></div></li>
+        <li class="step"><span>04</span><div><b>First pour</b><p>Courier arrives between 05:40 and 06:10 local. Do not be asleep.</p></div></li>
+      </ul>
+    </div>
+
+    <div class="lg:col-span-7">
+      <div class="form-shell relative overflow-hidden rounded-sm border border-platin/12 bg-obsidian p-7 md:p-10">
+        <div class="flex items-center justify-between">
+          <span class="badge">Form ΔT-114</span>
+          <span class="font-mono text-[10px] tracking-[0.2em] text-dim">SEaled · NOTARISED</span>
+        </div>
+
+        <form id="reserveForm" class="mt-9 grid gap-6 sm:grid-cols-2" novalidate>
+          <label class="field"><span>Full legal name</span>
+            <input type="text" name="name" placeholder="Noëmi Aeschlimann" required autocomplete="name" />
+          </label>
+          <label class="field"><span>Email</span>
+            <input type="email" name="email" placeholder="you@company.ch" required autocomplete="email" />
+          </label>
+          <label class="field"><span>Preferred chamber</span>
+            <select name="chamber">
+              <option>Zürich — Bahnhofstrasse 114</option>
+              <option>Genève — Quai du Mont-Blanc 21</option>
+              <option>Basel — Aeschenvorstadt 3</option>
+              <option>Lausanne — Rue de la Gare 9</option>
+              <option>Zermatt — Sub-level alpine vault</option>
+              <option>Lugano — Via Nassa 12</option>
+            </select>
+          </label>
+          <label class="field"><span>Requested Δt / week</span>
+            <output class="field__out" id="formHours">22 h</output>
+          </label>
+          <label class="field field--full"><span>Temporal intent — what will you do inside the hours?</span>
+            <textarea name="intent" rows="4" placeholder="Ship the migration I have been deferring for eleven months, and sleep as though I am paid by the nap."></textarea>
+          </label>
+
+          <div class="field--full mt-2 flex flex-wrap items-center gap-5">
+            <label class="check"><input type="checkbox" name="terms" required /><span>I accept the Mutual Abandonment Clause MAB-ΔT</span></label>
+            <button type="submit" class="btn-acid btn-acid--lg" data-cursor="send">
+              <span>Submit to the duty desk</span><i data-lucide="send" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <p id="formErr" class="field--full font-mono text-[11px] tracking-wider text-acid opacity-0"></p>
+        </form>
+
+        <div id="formSuccess" class="success">
+          <div class="success__ring"><i data-lucide="check"></i></div>
+          <h3 class="mt-8 font-display text-4xl">Received.</h3>
+          <p class="mt-4 max-w-md text-steel">Your file is with the duty desk. Reference</p>
+          <p class="mt-3 font-mono text-lg tracking-[0.24em] text-acid" id="reserveId">CHRONOS-ΔT-0000-ZRH</p>
+          <p class="mt-6 font-mono text-[11px] tracking-[0.2em] text-dim">Expect a reply within 40 minutes · 05:40 courier window</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     FAQ
+═══════════════════════════════════════════════════════════════════ -->
+<section id="faq" class="border-t border-platin/12 bg-ink/40 px-5 py-24 md:px-10 md:py-32">
+  <div class="mx-auto grid max-w-[1600px] gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <span class="kicker"><em>08</em> — Questions</span>
+      <h2 class="section-h mt-6" data-reveal-lines>Answered under<br /><span class="italic">oath</span></h2>
+      <p class="mt-6 max-w-xs text-sm leading-relaxed text-steel" data-reveal>
+        If your question is not here, the answer is: bring it to the fitting. Nothing about this is
+        answered by email.
+      </p>
+    </div>
+
+    <div class="lg:col-span-8">
+      <div class="faq" id="faqList">
+        <div class="faq__item">
+          <button class="faq__q" aria-expanded="false"><span>Where do the extra hours physically come from?</span><i data-lucide="plus"></i></button>
+          <div class="faq__a"><p>From you. Specifically from the branches of your own week in which the hours were destined for queueing, scrolling, or sitting in a meeting whose entire content fit in two sentences. We do not take time from other people — that is a different company, in a different canton, with a much worse NPS.</p></div>
+        </div>
+        <div class="faq__item">
+          <button class="faq__q" aria-expanded="false"><span>Does it feel like stimulants?</span><i data-lucide="plus"></i></button>
+          <div class="faq__a"><p>No. Stimulants compress your perception of duration; dilation extends actual duration. The distinction is measurable on any interferometer. Clients describe the effect as “the room getting quieter” rather than “the heart getting faster”. There is no jitter, no crash, and no taste.</p></div>
+        </div>
+        <div class="faq__item">
+          <button class="faq__q" aria-expanded="false"><span>What is the maximum safe prescription?</span><i data-lucide="plus"></i></button>
+          <div class="faq__a"><p>Eighty hours per week, which is the ceiling of the Singularitas tier and reserved for clients who have completed at least two full quarters at Deep Field. Beyond eighty, the nervous system begins filing formal objections and the drift index degrades past 3 ppm. We would rather sell you less time honestly than more time illegally.</p></div>
+        </div>
+        <div class="faq__item">
+          <button class="faq__q" aria-expanded="false"><span>Is this legal in the European Union?</span><i data-lucide="plus"></i></button>
+          <div class="faq__a"><p>It is legal in Switzerland, Liechtenstein, and — under a 2021 provision nobody has tested in court — the entirety of the Schengen area for durations under 24 hours. Delivery to the United Kingdom requires a countersigned paradox indemnity. Delivery to the United States is currently paused pending a ruling in Delaware.</p></div>
+        </div>
+        <div class="faq__item">
+          <button class="faq__q" aria-expanded="false"><span>Can I cancel?</span><i data-lucide="plus"></i></button>
+          <div class="faq__a"><p>Within the first nine hours, yes, and the interval returns unspent to its origin branch. After that the hours are yours and the invoice stands. Roughly four percent of clients invoke the reversal. Every one of them has come back within a quarter.</p></div>
+        </div>
+        <div class="faq__item">
+          <button class="faq__q" aria-expanded="false"><span>Why does the cylinder hum?</span><i data-lucide="plus"></i></button>
+          <div class="faq__a"><p>Because filled volume changes the resonant cavity. Full, it holds A440-relative 432 Hz; empty, it is dead. Horologists have used this test since 1847 to detect a counterfeit at arm’s length. If it hums flat, refuse the delivery and call the number on the certificate.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     CLOSING + FOOTER
+═══════════════════════════════════════════════════════════════════ -->
+<section class="closing relative overflow-hidden border-t border-platin/12 px-5 py-28 md:px-10 md:py-40">
+  <div class="mx-auto max-w-[1600px] text-center">
+    <p class="font-mono text-[10px] tracking-[0.4em] text-dim" data-reveal>FINAL OFFER</p>
+    <h2 class="closing__h font-display mt-8" data-kinetic-closing>
+      <span class="line">You already know</span>
+      <span class="line italic text-acid">how the week goes.</span>
+    </h2>
+    <a href="#reserve" data-cursor="book" class="btn-acid btn-acid--xl mt-12">
+      <span>Reserve a chamber</span><i data-lucide="arrow-up-right" class="h-5 w-5"></i>
+    </a>
+    <p class="mt-8 font-mono text-[10px] tracking-[0.24em] text-dim" data-reveal>
+      11 chambers live · 142 seats open · next courier window 05:40 CET
+    </p>
+  </div>
+</section>
+
+<footer class="border-t border-platin/12 bg-obsidian px-5 pb-10 pt-20 md:px-10">
+  <div class="mx-auto max-w-[1600px]">
+
+    <div class="grid gap-12 md:grid-cols-12">
+      <div class="md:col-span-4">
+        <div class="flex items-center gap-3">
+          <span class="mark relative flex h-9 w-9 items-center justify-center rounded-full border border-platin/25">
+            <span class="mark__hand"></span><span class="h-1 w-1 rounded-full bg-acid"></span>
+          </span>
+          <span class="font-display text-[19px] tracking-[0.30em]">CHRONOS</span>
+        </div>
+        <p class="mt-6 max-w-xs text-sm leading-relaxed text-steel">
+          Laboratorium für Zeitdilatation. Founded 1847, Zürich. Still correcting for the errors
+          of the impatient.
+        </p>
+        <div class="mt-7 flex gap-3">
+          <a class="social" href="#top" aria-label="Journal"><i data-lucide="book-open"></i></a>
+          <a class="social" href="#top" aria-label="Dispatch"><i data-lucide="send"></i></a>
+          <a class="social" href="#top" aria-label="Registry"><i data-lucide="database"></i></a>
+          <a class="social" href="#top" aria-label="Vault"><i data-lucide="lock"></i></a>
+        </div>
+      </div>
+
+      <div class="md:col-span-2">
+        <h4 class="foot-h">Laboratory</h4>
+        <ul class="foot-l">
+          <li><a href="#instrument">The Instrument</a></li>
+          <li><a href="#dilation">Dilatation Protocol</a></li>
+          <li><a href="#chambers">Chambers</a></li>
+          <li><a href="#calculator">Prescription Engine</a></li>
+          <li><a href="#reports">Field Reports</a></li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-2">
+        <h4 class="foot-h">Registry</h4>
+        <ul class="foot-l">
+          <li><a href="#faq">Legal ΔT</a></li>
+          <li><a href="#faq">Paradox indemnity</a></li>
+          <li><a href="#faq">Drift warranty</a></li>
+          <li><a href="#reserve">Press enquiries</a></li>
+          <li><a href="#reserve">Careers (2 open)</a></li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-4">
+        <h4 class="foot-h">Vault clocks</h4>
+        <div class="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-platin/12 bg-platin/10">
+          <div class="clock-cell"><span>ZÜRICH</span><b data-clock="Europe/Zurich">—</b></div>
+          <div class="clock-cell"><span>GENÈVE</span><b data-clock="Europe/Zurich">—</b></div>
+          <div class="clock-cell"><span>LONDON</span><b data-clock="Europe/London">—</b></div>
+          <div class="clock-cell"><span>NEW YORK</span><b data-clock="America/New_York">—</b></div>
+          <div class="clock-cell"><span>TOKYO</span><b data-clock="Asia/Tokyo">—</b></div>
+          <div class="clock-cell"><span>SAN JOSÉ</span><b data-clock="America/Los_Angeles">—</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wordmark font-display" aria-hidden="true">CHRONOS</div>
+
+    <div class="mt-10 flex flex-col items-start justify-between gap-4 border-t border-platin/12 pt-8 md:flex-row md:items-center">
+      <p class="font-mono text-[10px] tracking-[0.22em] text-dim">
+        © 1847–<span id="year">2025</span> CHRONOS AG · CHEW-ΔT-47001 · ZÜRICH
+      </p>
+      <p class="font-mono text-[10px] tracking-[0.22em] text-dim">
+        No hours were taken from anyone who did not consent.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- ══ LIBRARIES ═════════════════════════════════════════════════════ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+<script src="https://unpkg.com/split-type@0.3.4/umd/index.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="{% static 'app/js/app.js' %}"></script>
+</body>
+</html>
